@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员控制台 - 校园二手交易平台</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box;
+            user-select: none;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        
+        h1 { 
+            color: #667eea; 
+            margin-bottom: 10px; 
+            font-size: 2.5em;
+        }
+        
+        .subtitle { 
+            color: #666; 
+            margin-bottom: 30px; 
+            font-size: 1.1em; 
+        }
+
+        /* 用户信息 */
+        .user-info {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            display: flex;
+            align-items: center;
+            background: #fff3cd;
+            padding: 10px 18px;
+            border-radius:  20px;
+            box-shadow:  0 2px 10px rgba(0,0,0,0.1);
+            border: 2px solid #ffc107;
+        }
+        
+        .user-info span {
+            font-size: 1em;
+            color: #333;
+            margin-right: 12px;
+        }
+        
+        .user-info .admin-badge {
+            background: #ffc107;
+            color: #333;
+            padding: 3px 10px;
+            border-radius:  10px;
+            font-size:  0.85em;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+        
+        .user-info button {
+            padding: 6px 14px;
+            font-size: 14px;
+            border: none;
+            background: #e74c3c;
+            color:  white;
+            border-radius:  10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .user-info button:hover {
+            background: #c0392b;
+        }
+
+        /* 导航栏 */
+        .admin-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin:  30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        
+        .admin-nav button {
+            padding: 12px 20px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .admin-nav button:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .admin-nav button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        /* 内容区 */
+        #adminContent {
+            min-height: 400px;
+        }
+        
+        .card {
+            background: white;
+            border:  1px solid #e0e0e0;
+            padding: 20px;
+            margin:  15px 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin:  20px 0;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius:  12px;
+            text-align:  center;
+            box-shadow:  0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .stat-value { font-size: 2.5em; font-weight: bold; margin: 10px 0; }
+        .stat-label { font-size: 1em; opacity: 0.9; }
+        
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+            font-size: 1.2em;
+        }
+        
+        .user-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            margin: 10px 0;
+            background:  #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .role-badge {
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius:  12px;
+            font-size:  0.8em;
+            margin-left: 10px;
+        }
+        
+        .banned-badge {
+            background: #e74c3c;
+            color: white;
+            padding:  3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+        
+        /* 操作按钮 */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .btn-edit {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background: #138496;
+        }
+        
+        .btn-ban {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .btn-ban:hover {
+            background: #e0a800;
+        }
+        
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background: #c82333;
+        }
+        
+        .btn-detail {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-detail:hover {
+            background: #218838;
+        }
+        
+        .btn-hide {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-hide:hover {
+            background: #5a6268;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height:  100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal.show {
+            display: flex ! important;  
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius:  15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+        
+        .modal-content label {
+            display: block;
+            margin:  15px 0 5px;
+            font-weight: 600;
+        }
+        
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius:  8px;
+            font-size: 14px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .modal-buttons button {
+            flex: 1;
+            padding:  10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .product-card-admin {
+            padding: 15px;
+            margin: 10px 0;
+            background:  #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius:  12px;
+            font-size:  0.8em;
+            font-weight: 600;
+        }
+        
+        .status-available { background: #d4edda; color: #155724; }
+        .status-sold { background: #f8d7da; color: #721c24; }
+        .status-hidden { background: #6c757d; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 管理员控制台</h1>
+        <p class="subtitle">系统管理 · 数据监控 · 用户管理</p>
+        
+        <!-- 用户信息 -->
+        <div id="userInfo" class="user-info" style="display: none;">
+            <span class="admin-badge">管理员</span>
+            <span>👤 <strong id="userName"></strong></span>
+            <button onclick="logout()">登出</button>
+        </div>
+        
+        <!-- 导航栏 -->
+        <nav class="admin-nav">
+            <button class="active" onclick="loadDashboard()">📊 数据统计</button>
+            <button onclick="loadUsers()">👥 用户管理</button>
+            <button onclick="loadProducts()">🛒 商品管理</button>
+            <button onclick="loadOrders()">📦 订单管理</button>
+            <button onclick="loadCategories()">📚 分类管理</button>
+            <button onclick="loadComments()">⭐ 评价管理</button>
+            <button onclick="window.location.href='viewer.html'">📋 数据库查看</button>
+        </nav>
+        
+        <div id="message" class="message"></div>
+        
+        <!-- 动态内容区 -->
+        <div id="adminContent">
+            <div class="loading">正在加载... </div>
+        </div>
+    </div>
+    
+    <!-- 修改信用分模态框 -->
+    <div id="creditModal" class="modal">
+        <div id="creditModalContent" class="modal-content">
+            <h3>修改用户信用分</h3>
+            <label>新的信用分：</label>
+            <input type="number" id="newCredit" min="0" max="1000" value="100">
+            <div class="modal-buttons">
+                <button onclick="closeModal('creditModal')" style="background: #6c757d; color: white;">取消</button>
+                <button onclick="confirmUpdateCredit()" style="background: #667eea; color: white;">确认</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 商品详情模态框 -->
+    <div id="productDetailModal" class="modal">
+        <div id="productDetailModalContent" class="modal-content" style="max-width:  700px; margin-top:  3%; max-height: 85vh; overflow-y: auto;">
+            <h3>商品详情</h3>
+            <div id="productDetailContent"></div>
+            <div class="modal-buttons">
+                <button onclick="closeModal('productDetailModal')" style="background: #667eea; color: white;">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 订单详情模态框 -->
+    <div id="orderDetailModal" class="modal">
+        <div id="orderDetailModalContent" class="modal-content" style="max-width: 700px;">
+            <h3>订单详情</h3>
+            <div id="orderDetailContent"></div>
+            <div class="modal-buttons">
+                <button onclick="closeModal('orderDetailModal')" style="background:  #667eea; color: white;">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分类模态框 -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <h3 id="categoryModalTitle">添加分类</h3>
+            <input type="hidden" id="editCategoryId">
+            
+            <label>分类名称：</label>
+            <input type="text" id="categoryName" placeholder="例如：电子产品">
+            
+            <label style="margin-top: 15px;">分类描述：</label>
+            <input type="text" id="categoryDesc" placeholder="例如：手机、电脑等电子设备">
+            
+            <label style="margin-top: 15px;">图标 Emoji：</label>
+            <input type="text" id="categoryIcon" placeholder="📱" value="📦" maxlength="2">
+            
+            <div class="modal-buttons">
+                <button onclick="closeModal('categoryModal')" style="background: #6c757d; color: white;">取消</button>
+                <button onclick="submitCategory()" style="background: #667eea; color: white;">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入工具函数 -->
+    <script src="utils.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5001/api';
+        let currentEditUserId = null;
+        
+        // 格式化金额显示
+        function formatAmount(num) {
+            if (num >= 10000) {
+                return '¥' + (num / 10000).toFixed(1) + '万';
+            } else if (num >= 1000) {
+                return '¥' + num.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits:  2});
+            }
+            return '¥' + num.toFixed(2);
+        }
+
+        // 检查管理员权限
+        function checkAdmin() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+
+            if (!token || !user) {
+                alert("请先登录！");
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            const userData = JSON.parse(user);
+            
+            if (userData.role !== 'admin') {
+                alert("权限不足！仅管理员可访问。");
+                window.location.href = 'index.html';
+                return false;
+            }
+            
+            const userInfo = document.getElementById('userInfo');
+            const userName = document.getElementById('userName');
+            userName.textContent = userData.username;
+            userInfo.style.display = 'flex';
+            
+            return true;
+        }
+
+        // 登出
+        function logout() {
+            if (confirm('确定要登出吗？')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                alert('登出成功！');
+                window.location.href = 'login.html';
+            }
+        }
+        
+        // 显示消息
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message ${type}`;
+            message.style.display = 'block';
+            
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 打开模态框
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('show');
+            modal.style.display = 'block';
+    
+            // 重置滚动位置到顶部
+            const contentIds = {
+                'creditModal': 'creditModalContent',
+                'orderDetailModal': 'orderDetailModalContent',
+                'productDetailModal': 'productDetailModalContent'
+            };
+    
+            const contentId = contentIds[modalId];
+            if (contentId) {
+                const content = document.getElementById(contentId);
+                if (content) {
+                   content.scrollTop = 0;
+                }
+            }
+        }
+        
+        // 关闭模态框
+        function closeModal(modalId) {
+            const modal = document. getElementById(modalId);
+            modal.classList.remove('show');  
+            modal.style.display = 'none';
+        }
+        
+        // 更新导航激活状态
+        function updateActiveNav(index) {
+            const buttons = document.querySelectorAll('.admin-nav button');
+            buttons.forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
+        }
+        
+        // 加载数据统计
+        async function loadDashboard() {
+            updateActiveNav(0);
+            document.getElementById('adminContent').innerHTML = '<div class="loading">正在加载... </div>';
+            
+            try {
+                const res = await fetch(`${API_BASE}/stats/`);
+                const data = await res.json();
+                
+                if (data.success) {
+                    // 格式化交易总额
+                    const formattedAmount = formatAmount(data.stats.total_transaction_amount || 0);
+                    
+                    document.getElementById('adminContent').innerHTML = `
+                        <h2>📊 平台数据统计</h2>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-value">${data.stats.user_count}</div>
+                                <div class="stat-label">👥 注册用户</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${data.stats.product_count}</div>
+                                <div class="stat-label">🛒 商品总数</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${data.stats.available_product_count}</div>
+                                <div class="stat-label">✅ 在售商品</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${data.stats.sold_product_count}</div>
+                                <div class="stat-label">💰 已售商品</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${formattedAmount}</div>
+                                <div class="stat-label">💵 交易总额</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${data.stats. table_count}</div>
+                                <div class="stat-label">📋 数据表数</div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h3>📊 数据库信息</h3>
+                            <p><strong>数据库类型:</strong> SQLite</p>
+                            <p><strong>表总数:</strong> ${data.stats.table_count}</p>
+                            <p><strong>记录总数:</strong> ${data.stats.total_records}</p>
+                            <p><strong>最后更新:</strong> ${new Date().toLocaleString()}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载统计失败:', error);
+            }
+        }
+        
+        // 加载用户管理
+        async function loadUsers() {
+            updateActiveNav(1);
+            document.getElementById('adminContent').innerHTML = '<div class="loading">正在加载用户...</div>';
+            
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/users/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                
+                if (data. success) {
+                    let html = '<h2>👥 用户管理</h2>';
+                    
+                    data.users.forEach(u => {
+                        const isBanned = u.credit_score === 0;
+                        const roleText = u.role === 'admin' ?  '管理员' : '学生';
+                        
+                        html += `
+                            <div class="user-card">
+                                <div>
+                                    <h3>${u.username} 
+                                        <span class="role-badge">${roleText}</span>
+                                        ${isBanned ? '<span class="banned-badge">已封禁</span>' : ''}
+                                    </h3>
+                                    <p style="color:#666;margin:  5px 0;">📧 ${u.email}</p>
+                                    <p style="color:#666;font-size: 0.9em;">
+                                        ⭐ 信用分: ${u.credit_score} | 
+                                        📅 ${formatDate(u.created_at)}
+                                    </p>
+                                </div>
+                                <div class="action-buttons">
+                                    <button class="btn btn-edit" onclick="editCredit(${u.user_id})">修改信用分</button>
+                                    <button class="btn ${isBanned ? 'btn-detail' : 'btn-ban'}" onclick="toggleBan(${u.user_id}, ${! isBanned})">
+                                        ${isBanned ? '解封' : '封禁'}
+                                    </button>
+                                    <button class="btn btn-delete" onclick="deleteUser(${u.user_id})">删除</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    document. getElementById('adminContent').innerHTML = html;
+                }
+            } catch (error) {
+                console.error('加载用户失败:', error);
+            }
+        }
+        
+        // 修改信用分
+        function editCredit(userId) {
+            currentEditUserId = userId;
+            openModal('creditModal');
+        }
+        
+        async function confirmUpdateCredit() {
+            const newCredit = document.getElementById('newCredit').value;
+            
+            try {
+                const token = localStorage. getItem('token');
+                const res = await fetch(`${API_BASE}/users/admin/update-credit`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        user_id:  currentEditUserId,
+                        credit_score: parseInt(newCredit)
+                    })
+                });
+                
+                const data = await res.json();
+                
+                if (data. success) {
+                    showMessage('信用分修改成功！', 'success');
+                    closeModal('creditModal');
+                    loadUsers();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('修改信用分错误:', error);
+                showMessage('操作失败', 'error');
+            }
+        }
+        
+        // 封禁/解封用户
+        async function toggleBan(userId, shouldBan) {
+            if (!confirm(`确定要${shouldBan ? '封禁' : '解封'}该用户吗？`)) return;
+            
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/users/admin/toggle-ban`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization':  `Bearer ${token}`
+                    },
+                    body: JSON. stringify({
+                        user_id: userId,
+                        is_banned: shouldBan
+                    })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    loadUsers();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('封禁用户错误:', error);
+                showMessage('操作失败', 'error');
+            }
+        }
+        
+        // 删除用户
+        async function deleteUser(userId) {
+            if (!confirm('确定要删除该用户吗？此操作不可恢复！')) return;
+            
+            try {
+                const token = localStorage. getItem('token');
+                const res = await fetch(`${API_BASE}/users/admin/delete-user/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage('用户已删除', 'success');
+                    loadUsers();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('删除用户错误:', error);
+                showMessage('操作失败', 'error');
+            }
+        }
+        
+        // 加载商品管理
+        async function loadProducts() {
+            updateActiveNav(2);
+            document.getElementById('adminContent').innerHTML = '<div class="loading">正在加载商品...</div>';
+            
+            try {
+                const res = await fetch(`${API_BASE}/products/`);
+                const data = await res.json();
+                
+                if (data.success) {
+                    let html = '<h2>🛒 商品管理</h2>';
+                    
+                    data. products.forEach(p => {
+                        const statusClass = `status-${p.status}`;
+                        const statusText = {
+                            'available': '在售',
+                            'sold':  '已售',
+                            'hidden': '已下架'
+                        }[p.status] || p.status;
+                        
+                        html += `
+                            <div class="product-card-admin">
+                                <h3>${p.title} <span class="status-badge ${statusClass}">${statusText}</span></h3>
+                                <p>${p.description || '暂无描述'}</p>
+                                <p><strong>价格:</strong> ¥${p.price} | <strong>卖家:</strong> ${p. username}</p>
+                                <p style="color:#666;font-size:0.9em;">
+                                    发布时间: ${formatDateTime(p.created_at)}
+                                </p>
+                                <div class="action-buttons" style="margin-top: 10px;">
+                                    <button class="btn btn-detail" onclick="viewProductDetail(${p.product_id})">查看详情</button>
+                                    ${p.status !== 'hidden' ? 
+                                        `<button class="btn btn-hide" onclick="hideProduct(${p.product_id})">下架</button>` : 
+                                        ''}
+                                    <button class="btn btn-delete" onclick="deleteProduct(${p.product_id})">删除</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    document. getElementById('adminContent').innerHTML = html;
+                }
+            } catch (error) {
+                console. error('加载商品失败:', error);
+            }
+        }
+        
+        // 查看商品详情
+        async function viewProductDetail(productId) {
+            try {
+                const res = await fetch(`${API_BASE}/products/${productId}`);
+                const data = await res. json();
+
+                if (data.success) {
+                    const p = data.product;
+            
+                    const statusText = {
+                        'available': '在售',
+                        'sold':  '已售',
+                        'hidden': '已下架'
+                    }[p.status] || p.status;
+            
+                    const statusClass = `status-${p.status}`;
+            
+                    document.getElementById('productDetailContent').innerHTML = `
+                        <h3>${p.title}</h3>
+                        <p><span class="status-badge ${statusClass}">${statusText}</span></p>
+                        <hr style="margin: 15px 0;">
+                        <p><strong>价格:</strong> <span style="color: #e74c3c; font-size: 1.5em; font-weight: bold;">¥${p.price}</span></p>
+                        <p><strong>分类:</strong> ${p.category_name || '未分类'}</p>
+                        <p><strong>成色:</strong> ${p.condition || '未说明'}</p>
+                        <hr style="margin: 15px 0;">
+                        <p><strong>商品描述:</strong></p>
+                        <p style="background: #f8f9fa; padding: 12px; border-radius: 8px; margin:  10px 0; line-height: 1.6;">
+                            ${p.description || '暂无描述'}
+                        </p>
+                        <hr style="margin: 15px 0;">
+                        <p><strong>卖家:</strong> ${p. seller_name || p.username || '未知'}</p>
+                        <p><strong>卖家ID:</strong> ${p.seller_id}</p>
+                        <p><strong>商品ID:</strong> ${p. product_id}</p>
+                        <hr style="margin: 15px 0;">
+                        <p><strong>发布时间:</strong> ${formatDateTime(p.created_at)}</p>
+                        <p><strong>更新时间:</strong> ${formatDateTime(p.updated_at)}</p>
+                    `;
+            
+                    openModal('productDetailModal');
+                } else {
+                    showMessage(data.message || '获取商品详情失败', 'error');
+                }
+            } catch (error) {
+                console.error('查看商品详情错误:', error);
+                showMessage('网络错误，请稍后重试', 'error');
+            }
+        }
+
+        // 下架商品
+        async function hideProduct(productId) {
+            if (!confirm('确定要下架该商品吗？')) return;
+            
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/products/admin/hide/${productId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await res. json();
+                
+                if (data.success) {
+                    showMessage('商品已下架', 'success');
+                    loadProducts();
+                } else {
+                    showMessage(data. message, 'error');
+                }
+            } catch (error) {
+                console.error('下架商品错误:', error);
+                showMessage('操作失败', 'error');
+            }
+        }
+        
+        // 删除商品
+        async function deleteProduct(productId) {
+            if (!confirm('确定要删除该商品吗？此操作不可恢复！')) return;
+            
+            try {
+                const token = localStorage. getItem('token');
+                const res = await fetch(`${API_BASE}/products/admin/delete/${productId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await res. json();
+                
+                if (data.success) {
+                    showMessage('商品已删除', 'success');
+                    loadProducts();
+                } else {
+                    showMessage(data. message, 'error');
+                }
+            } catch (error) {
+                console.error('删除商品错误:', error);
+                showMessage('操作失败', 'error');
+            }
+        }
+        
+        // 加载订单管理
+        async function loadOrders() {
+            updateActiveNav(3);
+            document. getElementById('adminContent').innerHTML = '<div class="loading">正在加载订单...</div>';
+            
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/orders/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                
+                if (data. success && data.orders.length > 0) {
+                    let html = '<h2>📦 订单管理</h2>';
+                    
+                    data.orders.forEach(o => {
+                        html += `
+                            <div class="card">
+                                <h3>订单 #${o.order_id}</h3>
+                                <p>买家: ${o.buyer_name} → 卖家: ${o.seller_name}</p>
+                                <p><strong>金额:</strong> ¥${o.total_amount} | <strong>状态:</strong> ${o.status}</p>
+                                <p style="color:#666;font-size:0.9em;">
+                                    创建时间: ${formatDateTime(o.created_at)}
+                                </p>
+                                <div class="action-buttons" style="margin-top:10px;">
+                                    <button class="btn btn-detail" onclick="viewOrderDetail('${o.order_id}')">查看详情</button>
+                                    ${o.status !== 'cancelled' ? 
+                                        `<button class="btn btn-delete" onclick="cancelOrder('${o.order_id}')">取消订单</button>` : 
+                                        ''}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    document.getElementById('adminContent').innerHTML = html;
+                } else {
+                    document.getElementById('adminContent').innerHTML = '<div class="card"><h2>📦 订单管理</h2><p>暂无订单</p></div>';
+                }
+            } catch (error) {
+                console.error('加载订单失败:', error);
+                document.getElementById('adminContent').innerHTML = '<div class="card"><h2>📦 订单管理</h2><p style="color:#dc3545;">加载失败，请检查网络连接</p></div>';
+            }
+        }
+        
+        // 查看订单详情
+        async function viewOrderDetail(orderId) {
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/orders/admin/detail/${orderId}`, {
+                    headers: { 
+                        'Authorization': `Bearer ${token}` 
+                    }
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    const o = data.order;
+
+                    // 处理商品列表
+                    let itemsHtml = '';
+                    if (o.items && o.items.length > 0) {
+                        itemsHtml = '<h4 style="margin-top:15px;">商品列表: </h4>';
+                        o.items.forEach(item => {
+                            itemsHtml += `
+                                <div style="background:#f8f9fa; padding:12px; border-radius:8px; margin: 10px 0;">
+                                    <p><strong>商品:</strong> ${item. product_title || '未知商品'}</p>
+                                    <p><strong>商品ID:</strong> ${item.product_id}</p>
+                                    <p><strong>单价:</strong> ¥${item.unit_price || item.product_price || 0}</p>
+                                    <p><strong>数量: </strong> ${item.quantity || 1}</p>
+                                    <p><strong>小计:</strong> ¥${item.subtotal || (item.unit_price * item.quantity) || 0}</p>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        itemsHtml = '<p style="color:#dc3545;margin-top:15px;">⚠️ 该订单没有商品项（数据异常）</p>';
+                    }
+
+                    document.getElementById('orderDetailContent').innerHTML = `
+                        <p><strong>订单号:</strong> #${o.order_id}</p>
+                        <p><strong>订单状态:</strong> ${o.status}</p>
+                        <p><strong>订单金额:</strong> ¥${o.total_amount}</p>
+                        <hr style="margin: 15px 0;">
+                        <p><strong>买家: </strong> ${o.buyer_name || '未知'}</p>
+                        <p><strong>买家邮箱:</strong> ${o.buyer_email || '未知'}</p>
+                        <p><strong>买家电话:</strong> ${o.buyer_phone || '未填写'}</p>
+                        <hr style="margin:15px 0;">
+                        <p><strong>卖家:</strong> ${o.seller_name || '未知'}</p>
+                        <p><strong>卖家邮箱:</strong> ${o. seller_email || '未知'}</p>
+                        <p><strong>卖家电话: </strong> ${o.seller_phone || '未填写'}</p>
+                        <hr style="margin:15px 0;">
+                        ${itemsHtml}
+                        <hr style="margin:15px 0;">
+                        <p><strong>创建时间:</strong> ${formatDateTime(o.created_at)}</p>
+                    `;
+                    openModal('orderDetailModal');
+                } else {
+                    showMessage(data.message || '获取订单详情失败', 'error');
+                }
+            } catch (error) {
+                console.error('查看订单详情错误:', error);
+                showMessage('网络错误，请稍后重试', 'error');
+            }
+        }
+        
+        // 取消订单
+        async function cancelOrder(orderId) {
+            if (!confirm('确定要取消该订单吗？商品将重新上架。')) {
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/orders/admin/cancel/${orderId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage('订单已取消，商品已重新上架', 'success');
+                    closeModal('orderDetailModal');  // 如果在详情页，关闭弹窗
+                    loadOrders();  // 重新加载订单列表
+                } else {
+                    showMessage(data. message || '取消订单失败', 'error');
+                }
+            } catch (error) {
+                console.error('取消订单错误:', error);
+                showMessage('网络错误，请稍后重试', 'error');
+            }
+        }
+        
+        // 加载分类管理
+        async function loadCategories() {
+            updateActiveNav(4);
+            document.getElementById('adminContent').innerHTML = '<div class="loading">正在加载分类...</div>';
+            
+            try {
+                const res = await fetch(`${API_BASE}/categories/`);
+                const data = await res.json();
+                
+                if (data. success) {
+                    let html = `
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2>📚 分类管理</h2>
+                            <button class="btn btn-detail" onclick="openAddCategoryModal()" style="padding: 10px 20px;">
+                                ➕ 添加分类
+                            </button>
+                        </div>
+                    `;
+                    
+                    data.categories.forEach(c => {
+                        html += `
+                            <div class="card">
+                                <div style="display: flex; justify-content:  space-between; align-items:  start;">
+                                    <div>
+                                        <h3>${c.icon || '📦'} ${c.name}</h3>
+                                        <p style="color:#666; margin:  8px 0;">${c.description || '暂无描述'}</p>
+                                        <p style="color:#999; font-size: 0.9em; margin-top: 10px;">
+                                            ID: ${c. category_id} | 排序: ${c.sort_order || 0}
+                                        </p>
+                                    </div>
+                                    <div class="action-buttons">
+                                        <button class="btn btn-edit" onclick='openEditCategoryModal(${JSON.stringify(c)})'>编辑</button>
+                                        <button class="btn btn-delete" onclick="deleteCategory(${c.category_id}, '${escapeHtml(c. name)}')">删除</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    document. getElementById('adminContent').innerHTML = html;
+                }
+            } catch (error) {
+                console.error('加载分类失败:', error);
+                document.getElementById('adminContent').innerHTML = `
+                    <div class="card">
+                        <h2>📚 分类管理</h2>
+                        <p style="color:#dc3545;">加载失败：${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 转义 HTML 特殊字符
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = {
+                '&':  '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return String(text).replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // 打开添加分类弹窗
+        function openAddCategoryModal() {
+            document.getElementById('categoryModalTitle').textContent = '➕ 添加分类';
+            document.getElementById('editCategoryId').value = '';
+            document.getElementById('categoryName').value = '';
+            document.getElementById('categoryDesc').value = '';
+            document.getElementById('categoryIcon').value = '📦';
+            openModal('categoryModal');
+        }
+
+        // 打开编辑分类弹窗
+        function openEditCategoryModal(category) {
+            document.getElementById('categoryModalTitle').textContent = '✏️ 编辑分类';
+            document.getElementById('editCategoryId').value = category.category_id;
+            document.getElementById('categoryName').value = category.name;
+            document. getElementById('categoryDesc').value = category.description || '';
+            document.getElementById('categoryIcon').value = category.icon || '📦';
+            openModal('categoryModal');
+        }
+
+        // 提交分类（添加或编辑）
+        async function submitCategory() {
+            const categoryId = document.getElementById('editCategoryId').value;
+            const name = document.getElementById('categoryName').value.trim();
+            const description = document.getElementById('categoryDesc').value.trim();
+            const icon = document.getElementById('categoryIcon').value. trim();
+            
+            if (!name) {
+                alert('请输入分类名称');
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const url = categoryId 
+                    ? `${API_BASE}/categories/${categoryId}` 
+                    : `${API_BASE}/categories/`;
+                const method = categoryId ? 'PUT' : 'POST';
+                
+                const res = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ name, description, icon })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    closeModal('categoryModal');
+                    loadCategories();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('提交分类错误:', error);
+                showMessage('操作失败：' + error.message, 'error');
+            }
+        }
+
+        // 删除分类
+        async function deleteCategory(categoryId, categoryName) {
+            if (!confirm(`确定要删除分类"${categoryName}"吗？\n\n注意：如果该分类下有商品，将无法删除。`)) {
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/categories/${categoryId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    loadCategories();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error('删除分类错误:', error);
+                showMessage('删除失败：' + error. message, 'error');
+            }
+        }
+        
+        // 加载评价管理
+        async function loadComments() {
+            updateActiveNav(5);
+            document.getElementById('adminContent').innerHTML = '<div class="loading">正在加载评价...</div>';
+            
+            try {
+                const res = await fetch(`${API_BASE}/comments/`);
+                const data = await res.json();
+                
+                if (data.success && data. comments.length > 0) {
+                    let html = '<h2>⭐ 评价管理</h2>';
+                    
+                    data.comments.forEach(c => {
+                        const stars = '★'.repeat(c.rating) + '☆'.repeat(5 - c.rating);
+                        
+                        // 评分颜色
+                        let ratingColor = '#28a745';  // 绿色（好评）
+                        if (c. rating <= 2) {
+                            ratingColor = '#dc3545';  // 红色（差评）
+                        } else if (c.rating <= 3) {
+                            ratingColor = '#ffc107';  // 黄色（中评）
+                        }
+                        
+                        html += `
+                            <div class="card">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                                    <div>
+                                        <p><strong>👤 买家：</strong>${c.buyer_name || c.username}</p>
+                                        <p><strong>📦 商品：</strong>${c.product_title}</p>
+                                        <p><strong>🏪 卖家：</strong>${c. seller_name || '未知'}</p>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <p style="color: ${ratingColor}; font-size: 1.5em; margin-bottom: 5px;">${stars}</p>
+                                        <p style="color: #666; font-size: 0.9em;">${c.rating}/5 分</p>
+                                    </div>
+                                </div>
+                                
+                                <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; margin: 10px 0;">
+                                    <strong>评价内容：</strong>
+                                    <p style="margin-top: 8px; line-height: 1.6;">${c.content || '该买家未填写评价内容'}</p>
+                                </div>
+                                
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                                    <p style="color: #999; font-size: 0.9em;">
+                                        📅 ${formatDateTime(c. created_at)} | 
+                                        🆔 订单号: ${c.order_id || '未知'}
+                                    </p>
+                                    <div class="action-buttons">
+                                        <button class="btn btn-delete" onclick="deleteComment(${c.comment_id}, '${c.buyer_name}')">删除评价</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    // 添加统计信息
+                    const totalComments = data.comments.length;
+                    const avgRating = (data.comments.reduce((sum, c) => sum + c.rating, 0) / totalComments).toFixed(1);
+                    const goodComments = data.comments.filter(c => c.rating >= 4).length;
+                    const badComments = data.comments.filter(c => c.rating <= 2).length;
+                    
+                    const statsCard = `
+                        <h2>⭐ 评价管理</h2>
+                        <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                            <h3 style="color: white; margin-bottom: 15px;">📊 评价统计</h3>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                                <div style="text-align: center;">
+                                    <p style="font-size: 2em; font-weight: bold;">${totalComments}</p>
+                                    <p>总评价数</p>
+                                </div>
+                                <div style="text-align: center;">
+                                    <p style="font-size: 2em; font-weight: bold;">${avgRating}</p>
+                                    <p>平均评分</p>
+                                </div>
+                                <div style="text-align: center;">
+                                    <p style="font-size: 2em; font-weight: bold;">${goodComments}</p>
+                                    <p>好评 (4-5星)</p>
+                                </div>
+                                <div style="text-align: center;">
+                                    <p style="font-size: 2em; font-weight: bold;">${badComments}</p>
+                                    <p>差评 (1-2星)</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    // 拼接统计和评价列表
+                    document.getElementById('adminContent').innerHTML = statsCard + html;
+                } else {
+                    document. getElementById('adminContent').innerHTML = `
+                        <div class="card">
+                            <h2>⭐ 评价管理</h2>
+                            <p style="text-align: center; padding: 40px; color: #999;">暂无评价</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载评价失败:', error);
+                document.getElementById('adminContent').innerHTML = `
+                    <div class="card">
+                        <h2>⭐ 评价管理</h2>
+                        <p style="color: #dc3545;">加载失败：${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 删除评价
+        async function deleteComment(commentId, buyerName) {
+            if (!confirm(`确定要删除 ${buyerName} 的评价吗？此操作不可恢复！`)) {
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/comments/admin/delete/${commentId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage('评价已删除', 'success');
+                    loadComments();  // 重新加载评价列表
+                } else {
+                    showMessage(data.message || '删除失败', 'error');
+                }
+            } catch (error) {
+                console.error('删除评价错误:', error);
+                showMessage('网络错误，请稍后重试', 'error');
+            }
+        }
+        
+        // 页面加载
+        window.onload = () => {
+            if (checkAdmin()) {
+                loadDashboard();
+            }
+        };
+    </script>
+</body>
+</html>

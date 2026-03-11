@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据库查看器 - 校园二手交易平台</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box;
+            user-select: none;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow:   0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 15px;
+            padding: 8px 16px;
+            background: #6c757d;
+            color:  white;
+            text-decoration:  none;
+            border-radius:  8px;
+            font-size:   14px;
+            transition:   all 0.3s;
+        }
+
+        .back-link:hover {
+            background: #5a6268;
+            transform: translateY(-1px);
+        }
+        
+        h1 { 
+            color: #667eea; 
+            margin-bottom: 10px;
+            font-size:   2.2em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size:  1em;
+        }
+        
+        .toolbar {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius:   12px;
+            margin-bottom:   25px;
+        }
+        
+        .toolbar h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size:  1.1em;
+        }
+        
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap:   10px;
+        }
+        
+        button {
+            padding: 10px 18px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size:  14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color:   white;
+        }
+        
+        .content {
+            min-height: 400px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin:   20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px 12px;
+            text-align:   left;
+            font-weight:   600;
+            font-size:  14px;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+            font-size: 1.2em;
+        }
+        
+        .info-card {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius:   12px;
+            margin:   20px 0;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .info-card p {
+            margin:   8px 0;
+            color:   #333;
+            font-size: 15px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin:  25px 0;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius:   12px;
+            text-align:  center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform:   translateY(-3px);
+            box-shadow:   0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 1em;
+            opacity: 0.95;
+        }
+        
+        .table-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .table-card {
+            background:   white;
+            border:  2px solid #e0e0e0;
+            padding: 20px;
+            border-radius:  12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .table-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .table-card.unavailable {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .table-card.unavailable:hover {
+            transform:  none;
+            border-color: #e0e0e0;
+            box-shadow: none;
+        }
+        
+        .table-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .table-card p {
+            color:  #666;
+            margin:   8px 0;
+            font-size: 0.95em;
+        }
+        
+        .count-badge {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius:   15px;
+            font-size:  0.9em;
+            font-weight: 600;
+        }
+        
+        .unavailable-badge {
+            background: #6c757d;
+            color:   white;
+            padding: 4px 12px;
+            border-radius:  15px;
+            font-size:  0.85em;
+        }
+        
+        .section-title {
+            color: #333;
+            font-size: 1.5em;
+            margin:   30px 0 20px 0;
+            padding-bottom:  10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding:   20px;
+            border-radius: 12px;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .error h3 {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="admin.html" class="back-link">← 返回管理员控制台</a>
+        
+        <h1>🗄️ 数据库查看器</h1>
+        <p class="subtitle">查看和管理数据库表信息</p>
+        
+        <div class="toolbar">
+            <h3>🔍 快速查看</h3>
+            <div class="btn-group">
+                <button class="active" onclick="showOverview()">📊 数据库概览</button>
+                <button onclick="loadTable('Users')">👥 用户表</button>
+                <button onclick="loadTable('Products')">🛒 商品表</button>
+                <button onclick="loadTable('Orders')">📦 订单表</button>
+                <button onclick="loadTable('OrderItems')">📋 订单项</button>
+                <button onclick="loadTable('ProductCategories')">📚 分类表</button>
+                <button onclick="loadTable('Comments')">⭐ 评价表</button>
+                <button onclick="loadTable('Favorites')">❤️ 收藏表</button>
+                <button onclick="loadTable('SystemLogs')">📝 日志表</button>
+                <button onclick="loadTable('Configurations')">⚙️ 系统配置表</button>
+            </div>
+        </div>
+        
+        <div id="content" class="content">
+            <div class="loading">正在加载...  </div>
+        </div>
+    </div>
+    
+    <!-- 引入工具函数 -->
+    <script src="utils.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5001/api';
+        let currentView = 'overview';
+    
+        // 检查登录状态
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            if (!token || !user) {
+                alert('请先登录！');
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            const userData = JSON.parse(user);
+            if (userData.role !== 'admin') {
+                alert('权限不足！仅管理员可访问。');
+                window.location.href = 'index.html';
+                return false;
+            }
+            
+            return true;
+        }
+    
+        // 页面加载
+        window.onload = () => {
+            if (checkAuth()) {
+                showOverview();
+            }
+        };
+        
+        // 更新按钮激活状态
+        function updateActiveButton(buttonText) {
+            const buttons = document.querySelectorAll('.btn-group button');
+            buttons.forEach(btn => {
+                if (btn.textContent.includes(buttonText)) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+        
+        // 显示数据库概览
+        async function showOverview() {
+            currentView = 'overview';
+            updateActiveButton('概览');
+            showLoading();
+            
+            try {
+                const res = await fetch(`${API_BASE}/stats/`);
+                const data = await res.json();
+                
+                if (data.success) {
+                    // 定义所有表（available:  true 表示有查询接口）
+                    const tables = [
+                        { name: 'Users', displayName: '👥 用户表', count: data.stats.user_count || 0, available: true, desc: '存储用户账号、信用分等信息' },
+                        { name: 'Products', displayName: '🛒 商品表', count: data.stats.product_count || 0, available: true, desc:  '存储商品标题、价格、状态等' },
+                        { name: 'ProductCategories', displayName: '📚 分类表', count: 0, available: true, desc:  '商品分类管理' },
+                        { name:  'ProductImages', displayName: '🖼️ 商品图片表', count: 0, available:  false, desc: '存储商品的多张图片' },
+                        { name: 'Orders', displayName:  '📦 订单表', count: 0, available: true, desc: '存储订单基本信息' },
+                        { name: 'OrderItems', displayName: '📋 订单项表', count: 0, available: true, desc: '存储订单中的商品明细' },
+                        { name:  'Comments', displayName: '⭐ 评价表', count:  0, available: true, desc: '买家对卖家的评价' },
+                        { name: 'Favorites', displayName: '❤️ 收藏表', count: 0, available:  true, desc: '用户收藏的商品' },
+                        { name: 'Messages', displayName: '📨 消息表', count: 0, available: false, desc:  '用户之间的消息（未实现接口）' },
+                        { name: 'SystemLogs', displayName: '📝 系统日志', count:  0, available: true, desc: '记录系统操作日志' },
+                        { name: 'Configurations', displayName: '⚙️ 系统配置表', count: 0, available: true, desc: '存储系统配置参数' }
+                    ];
+                    
+                    let html = `
+                        <h2 class="section-title">📊 数据库统计</h2>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-value">${tables.filter(t => t.available).length}</div>
+                                <div class="stat-label">可查询表数</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${data.stats.user_count || 0}</div>
+                                <div class="stat-label">用户数量</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${data.stats.product_count || 0}</div>
+                                <div class="stat-label">商品数量</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${data.stats. table_count || tables.length}</div>
+                                <div class="stat-label">数据表总数</div>
+                            </div>
+                        </div>
+                        
+                        <h2 class="section-title">📋 数据表列表</h2>
+                        <div class="table-list">
+                    `;
+                    
+                    tables.forEach(table => {
+                        const clickAction = table.available ? `onclick="loadTable('${table.  name}')"` : '';
+                        const cardClass = table.available ? '' : 'unavailable';
+                        
+                        html += `
+                            <div class="table-card ${cardClass}" ${clickAction}>
+                                <h3>${table.displayName}</h3>
+                                <p style="font-size: 0.9em;color:#666;margin-bottom:10px;">
+                                    ${table.desc}
+                                </p>
+                                <p>
+                                    ${table.available ? 
+                                        `<span class="count-badge">${table.count > 0 ? table.count + ' 条记录' : '查看数据'}</span>` : 
+                                        '<span class="unavailable-badge">暂无接口</span>'
+                                    }
+                                </p>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    
+                    html += `
+                        <div class="info-card">
+                            <p><strong>📌 使用说明：</strong></p>
+                            <p>• 点击上方快捷按钮查看常用表数据</p>
+                            <p>• 点击表卡片查看详细内容</p>
+                            <p>• 标记"暂无接口"的表需要使用数据库管理工具查看</p>
+                            <p>• 数据库文件位置：<code>backend/database/campus_trade.db</code></p>
+                        </div>
+                    `;
+                    
+                    document. getElementById('content').innerHTML = html;
+                } else {
+                    throw new Error(data.message || '加载失败');
+                }
+            } catch (error) {
+                console.error('加载数据库信息错误:', error);
+                showError(error);
+            }
+        }
+        
+        // 加载指定表的数据
+        async function loadTable(tableName) {
+            currentView = tableName;
+            
+            // 更新按钮状态
+            const buttonTextMap = {
+                'Users':  '用户',
+                'Products': '商品',
+                'Orders': '订单',
+                'ProductCategories': '分类',
+                'Comments': '评价',
+                'OrderItems': '订单项', 
+                'SystemLogs': '系统日志',
+                'Favorites': '收藏',
+                'Configurations': '系统配置'
+            };
+            updateActiveButton(buttonTextMap[tableName] || '');
+            
+            showLoading();
+            
+            try {
+                let endpoint;
+                let dataKey;
+                let displayName;
+                
+                switch(tableName) {
+                    case 'Users':
+                        endpoint = '/users/';
+                        dataKey = 'users';
+                        displayName = '👥 用户表';
+                        break;
+                    case 'Products':
+                        endpoint = '/products/';
+                        dataKey = 'products';
+                        displayName = '🛒 商品表';
+                        break;
+                    case 'Orders':
+                        endpoint = '/orders/';
+                        dataKey = 'orders';
+                        displayName = '📦 订单表';
+                        break;
+                    case 'ProductCategories':  
+                        endpoint = '/categories/';
+                        dataKey = 'categories';
+                        displayName = '📚 分类表';
+                        break;
+                    case 'Comments': 
+                        endpoint = '/comments/';
+                        dataKey = 'comments';
+                        displayName = '⭐ 评价表';
+                        break;
+                    case 'OrderItems':
+                        endpoint = '/order-items/';
+                        dataKey = 'order_items';
+                        displayName = '📋 订单项表';
+                        break;
+                    case 'SystemLogs':
+                        endpoint = '/system-logs/';
+                        dataKey = 'logs';
+                        displayName = '📝 系统日志';
+                        break;
+                    case 'Favorites': 
+                        endpoint = '/favorites/all';
+                        dataKey = 'favorites';
+                        displayName = '❤️ 收藏表';
+                        break;
+                    case 'Configurations': 
+                        endpoint = '/configurations/';
+                        dataKey = 'configurations';
+                        displayName = '⚙️ 系统配置表';
+                        break;
+                    default:
+                        document.getElementById('content').innerHTML = `
+                            <h2 class="section-title">📋 ${tableName}</h2>
+                            <div class="info-card">
+                                <p><strong>⚠️ 该表暂无查询接口</strong></p>
+                                <p style="margin-top:10px;">请使用 SQLite 数据库管理工具（如 DB Browser for SQLite）直接查看数据库文件：</p>
+                                <p style="margin-top:5px;color:#666;"><code>backend/database/campus_trade.db</code></p>
+                            </div>
+                        `;
+                        return;
+                }
+                
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}${endpoint}`, {
+                    headers: {
+                        'Authorization':   `Bearer ${token}`
+                    }
+                });
+                
+                if (!  res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                
+                const data = await res.json();
+                
+                if (data.  success) {
+                    const items = data[dataKey];
+                    
+                    if (items && items.length > 0) {
+                        displayTable(displayName, items);
+                    } else {
+                        document.getElementById('content').innerHTML = `
+                            <h2 class="section-title">${displayName}</h2>
+                            <div class="info-card">
+                                <p style="text-align:center;padding:20px;color:#666;">📭 表中暂无数据</p>
+                            </div>
+                        `;
+                    }
+                } else {
+                    throw new Error(data.message || '加载失败');
+                }
+            } catch (error) {
+                console.error('加载表错误:', error);
+                showError(error);
+            }
+        }
+        
+        // 显示表格数据
+        function displayTable(tableName, data) {
+            if (! data || data.length === 0) {
+                document.getElementById('content').innerHTML = `
+                    <h2 class="section-title">${tableName}</h2>
+                    <div class="info-card">
+                        <p style="text-align:center;padding:20px;color:#666;">📭 暂无数据</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const columns = Object.keys(data[0]);
+            
+            let html = `
+                <h2 class="section-title">${tableName}</h2>
+                <div class="info-card">
+                    <p><strong>📊 数据统计：</strong> 共 ${data.length} 条记录，${columns.length} 个字段</p>
+                </div>
+                <div style="overflow-x:  auto;">
+                    <table>
+                        <thead>
+                            <tr>${columns.map(col => `<th>${col}</th>`).join('')}</tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            data.forEach(row => {
+                html += '<tr>';
+                columns.forEach(col => {
+                    const value = row[col];
+                    html += `<td>${formatValue(value)}</td>`;
+                });
+                html += '</tr>';
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            document.getElementById('content').innerHTML = html;
+        }
+        
+        // 格式化值
+        function formatValue(value) {
+            if (value === null || value === undefined) {
+                return '<em style="color:#999;">NULL</em>';
+            }
+            if (typeof value === 'boolean') {
+                return value ? '<span style="color:#28a745;">✓</span>' : '<span style="color:#dc3545;">✗</span>';
+            }
+            if (typeof value === 'string' && value.length > 100) {
+                return `<span title="${value}">${value.substring(0, 100)}...</span>`;
+            }
+            return value;
+        }
+        
+        function showLoading() {
+            document.getElementById('content').innerHTML = '<div class="loading">⏳ 加载中...</div>';
+        }
+        
+        function showError(error) {
+            document.getElementById('content').innerHTML = `
+                <div class="error">
+                    <h3>❌ 加载失败</h3>
+                    <p><strong>错误信息：</strong>${error.message}</p>
+                    <p style="margin-top:10px;">请确保：</p>
+                    <ul style="margin-left:20px;margin-top: 10px;">
+                        <li>后端服务正在运行（端口 5001）</li>
+                        <li>您已使用管理员账号登录</li>
+                        <li>API 地址正确：${API_BASE}</li>
+                    </ul>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

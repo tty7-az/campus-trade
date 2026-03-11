@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>欢迎 - 校园二手交易平台</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box;
+            user-select: none;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background:  linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* 背景动画装饰 */
+        .bg-decoration {
+            position: absolute;
+            width: 100%;
+            height:  100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 20s infinite ease-in-out;
+        }
+        
+        .circle:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: -100px;
+            left: -100px;
+            animation-delay:  0s;
+        }
+        
+        .circle:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            bottom: -50px;
+            right: -50px;
+            animation-delay:  5s;
+        }
+        
+        .circle:nth-child(3) {
+            width: 150px;
+            height: 150px;
+            top: 50%;
+            right: 10%;
+            animation-delay: 10s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+        
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            width: 90%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            z-index: 1;
+            position: relative;
+        }
+        
+        /* 左侧内容 */
+        .content {
+            color: white;
+        }
+        
+        .logo {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+        
+        .description {
+            font-size: 1.1em;
+            line-height: 1.8;
+            opacity: 0.9;
+            margin-bottom: 40px;
+        }
+        
+        /* 特色功能列表 */
+        .features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.05em;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .feature-icon {
+            font-size: 1.5em;
+        }
+        
+        /* 按钮组 */
+        .button-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 18px 40px;
+            font-size: 1.2em;
+            font-weight:  600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow:  0 12px 35px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+        
+        .btn-secondary:hover {
+            background: white;
+            color: #667eea;
+            transform: translateY(-3px);
+        }
+        
+        /* 右侧卡片 */
+        .card-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow:  0 10px 40px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .info-card:hover {
+            transform:  translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        }
+        
+        .info-card h3 {
+            color:  #667eea;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-card p {
+            color: #666;
+            line-height: 1.6;
+            font-size: 1.05em;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 968px) {
+            .container {
+                grid-template-columns:  1fr;
+                gap: 40px;
+                padding: 40px 20px;
+            }
+            
+            h1 {
+                font-size: 2.5em;
+            }
+            
+            .subtitle {
+                font-size: 1.2em;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 页脚 */
+        .footer {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 0.9em;
+            opacity: 0.8;
+            z-index: 1;
+        }
+
+        /* 错误提示弹窗 */
+        .error-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height:  100%;
+            background:  rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .error-modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius:  15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s;
+            position: relative;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .error-modal-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom:  20px;
+            padding-bottom: 15px;
+            border-bottom:  2px solid #f0f0f0;
+        }
+
+        .error-modal-icon {
+            font-size: 3em;
+        }
+
+        .error-modal-title {
+            color: #856404;
+            font-size:  1.5em;
+            font-weight: 700;
+        }
+
+        .error-modal-body {
+            color: #666;
+            line-height: 1.8;
+            font-size: 1em;
+        }
+
+        .error-modal-body ul {
+            margin: 15px 0 15px 20px;
+        }
+
+        .error-modal-body li {
+            margin: 8px 0;
+        }
+
+        .error-modal-body code {
+            background: #f8f9fa;
+            padding:  3px 8px;
+            border-radius:  4px;
+            font-family:  'Courier New', monospace;
+            font-size: 0.9em;
+            color: #d63384;
+        }
+
+        .error-modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top:  25px;
+        }
+
+        .error-modal-footer button {
+            flex: 1;
+            padding:  12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-retry {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-retry:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-dismiss {
+            background: #6c757d;
+            color:  white;
+        }
+
+        .btn-dismiss:hover {
+            background:  #5a6268;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5em;
+            color: #999;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: none;
+            border: none;
+            padding: 5px 10px;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- 背景装饰 -->
+    <div class="bg-decoration">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+    </div>
+    
+    <!-- 主内容 -->
+    <div class="container">
+        <!-- 左侧内容 -->
+        <div class="content">
+            <div class="logo">🎓</div>
+            <h1>校园二手交易平台</h1>
+            <p class="subtitle">绿色循环 · 资源共享 · 诚信交易</p>
+            <p class="description">
+                让闲置物品重新流动，让校园生活更加便捷。<br>
+                安全可靠的交易环境，便捷高效的交易流程。
+            </p>
+            
+            <!-- 特色功能 -->
+            <div class="features">
+                <div class="feature-item">
+                    <span class="feature-icon">🤝</span>
+                    <span>诚信交易</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🔒</span>
+                    <span>安全可靠</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🎓</span>
+                    <span>校园专属</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">⚡</span>
+                    <span>快速便捷</span>
+                </div>
+            </div>
+            
+            <!-- 按钮组 -->
+            <div class="button-group">
+                <a href="javascript:void(0)" class="btn btn-primary" onclick="handleLogin()">立即登录</a>
+                <a href="javascript:void(0)" class="btn btn-secondary" onclick="handleRegister()">注册账号</a>
+            </div>
+        </div>
+        
+        <!-- 右侧信息卡片 -->
+        <div class="card-container">
+            <!-- 平台介绍 -->
+            <div class="info-card">
+                <h3>
+                    <span>🌟</span>
+                    <span>为什么选择我们？</span>
+                </h3>
+                <p>专为校园打造的二手交易平台，让闲置物品找到新主人。<br>安全、便捷、高效，是你的不二之选。</p>
+            </div>
+            
+            <!-- 平台数据 -->
+            <div class="info-card">
+                <h3>
+                    <span>📊</span>
+                    <span>平台数据</span>
+                </h3>
+                <div class="stats" id="statsContainer">
+                    <div class="stat-item">
+                        <div class="stat-value" id="userCount">0</div>
+                        <div class="stat-label">注册用户</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="productCount">0</div>
+                        <div class="stat-label">在售商品</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="orderCount">0+</div>
+                        <div class="stat-label">成功交易</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="satisfactionRate">99%</div>
+                        <div class="stat-label">满意度</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 快速入口 -->
+            <div class="info-card">
+                <h3>
+                    <span>🚀</span>
+                    <span>快速开始</span>
+                </h3>
+                <p style="margin-bottom: 15px;">三步开启你的交易之旅：</p>
+                <ol style="color: #666; line-height: 2; margin-left: 20px;">
+                    <li>注册并完善个人信息</li>
+                    <li>浏览商品或发布闲置</li>
+                    <li>安全交易，互评信用</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 错误提示弹窗 -->
+    <div id="errorModal" class="error-modal">
+        <div class="error-modal-content">
+            <button class="close-modal" onclick="closeErrorModal()">✕</button>
+            <div class="error-modal-header">
+                <div class="error-modal-icon">⚠️</div>
+                <div class="error-modal-title">后端服务未启动</div>
+            </div>
+            <div class="error-modal-body">
+                <p style="margin-bottom: 15px;">
+                    <strong>平台功能需要后端服务支持。</strong>
+                    <br>请先启动后端服务，然后重新连接。
+                </p>
+                <p style="margin-bottom: 10px;"><strong>检查事项：</strong></p>
+                <ul>
+                    <li>后端服务是否已启动</li>
+                    <li>API 地址：<code class="api-display">${API_BASE}</code></li>
+                    <li>数据库文件是否存在</li>
+                </ul>
+                <p style="margin-top:  15px;"><strong>启动命令：</strong></p>
+                <code style="display: block; background: #f8f9fa; padding: 12px; border-radius: 6px; margin-top: 8px;">
+                    cd backend && python app.py
+                </code>
+                <p style="margin-top:  12px; color: #dc3545; font-size: 0.95em;">
+                    ⚠️ 启动后端服务后才能使用登录、注册等功能
+                </p>
+            </div>
+            <div class="error-modal-footer">
+                <button class="btn-retry" onclick="retryConnection()">🔄 重新连接</button>
+                <button class="btn-dismiss" onclick="closeErrorModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+        © 2025 校园二手交易平台 · 让闲置重新流动
+    </div>
+    
+    <!-- 引入工具函数 -->
+    <script src="utils.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5001/api';
+        let retryCount = 0;
+        const maxRetries = 1;
+        let isBackendConnected = false;
+        
+        // 检查是否已登录，如果已登录则自动跳转
+        function checkAutoLogin() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            if (token && user) {
+                try {
+                    const userData = JSON.parse(user);
+                    // 已登录，根据角色跳转
+                    if (userData.role === 'admin') {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'index.html';
+                    }
+                    return true;
+                } catch (e) {
+                    // 解析失败，清除无效数据
+                    localStorage. removeItem('token');
+                    localStorage.removeItem('user');
+                }
+            }
+            return false;
+        }
+        
+        // 加载平台统计数据
+        async function loadStats() {
+            try {
+                const res = await fetch(`${API_BASE}/stats/`, {
+                    signal: AbortSignal.timeout(5000) // 5秒超时
+                });
+                
+                if (!res.ok) {
+                    throw new Error(`服务器响应错误 (${res.status})`);
+                }
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    // 重置重试计数
+                    retryCount = 0;
+                    isBackendConnected = true;
+
+                    // 数字动画效果
+                    animateNumber('userCount', data.stats.user_count || 0);
+                    animateNumber('productCount', data.stats.available_product_count || 0);
+                    
+                    // 计算交易数（已售商品数）
+                    const orderCount = data.stats.sold_product_count || 0;
+                    document.getElementById('orderCount').textContent = orderCount + '+';
+                } else {
+                    throw new Error('数据加载失败');
+                }
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+        
+                if (retryCount < maxRetries) {
+                    retryCount++;
+                    console.log(`自动重试 (${retryCount}/${maxRetries})... `);
+                    setTimeout(loadStats, 1000); // 1秒后重试
+                } else {
+                    showOfflineMode(error);
+                }
+            }
+        }
+
+        // 显示离线模式提示（弹窗方式）
+        function showOfflineMode(error) {   
+            // 显示错误弹窗
+            const modal = document.getElementById('errorModal');
+            if (modal) {
+                // 更新 API_BASE 显示
+                const codeElement = modal.querySelector('code');
+                if (codeElement && codeElement.textContent.includes('${API_BASE}')) {
+                    codeElement.textContent = codeElement.textContent.replace('${API_BASE}', API_BASE);
+                }
+                
+                modal.style.display = 'block';
+            }
+        }
+
+        // 关闭错误弹窗
+        function closeErrorModal() {
+            const modal = document.getElementById('errorModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // 重试连接
+        function retryConnection() {
+            // 重置重试计数
+            retryCount = 0;
+
+            // 关闭弹窗
+            closeErrorModal();
+            
+            // 重置显示
+            document.getElementById('userCount').textContent = '0';
+            document.getElementById('productCount').textContent = '0';
+            document.getElementById('orderCount').textContent = '0';
+            
+            // 显示加载提示（可选）
+            const statsContainer = document.getElementById('statsContainer');
+            const originalDisplay = statsContainer.style.opacity;
+            statsContainer.style. opacity = '0.5';
+    
+            // 重新加载
+            setTimeout(() => {
+                statsContainer.style.opacity = originalDisplay;
+                loadStats();
+            }, 500);
+        }
+
+        // 点击弹窗外部关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('errorModal');
+            if (event.target === modal) {
+                closeErrorModal();
+           }
+        }
+        
+        // 数字动画效果
+        function animateNumber(elementId, targetNumber) {
+            const element = document.getElementById(elementId);
+            const duration = 1500; // 动画持续时间（毫秒）
+            const startTime = Date.now();
+            const startNumber = 0;
+            
+            function updateNumber() {
+                const currentTime = Date.now();
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // 使用缓动函数
+                const easeOutQuad = progress * (2 - progress);
+                const currentNumber = Math.floor(startNumber + (targetNumber - startNumber) * easeOutQuad);
+                
+                element. textContent = currentNumber;
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateNumber);
+                } else {
+                    element.textContent = targetNumber;
+                }
+            }
+            
+            updateNumber();
+        }
+        
+        // 处理登录按钮点击
+        function handleLogin() {
+            if (!isBackendConnected) {
+                // 后端未连接，显示提示
+                const modal = document.getElementById('errorModal');
+                if (modal) {
+                    modal.style.display = 'block';
+                }
+            } else {
+                // 后端已连接，正常跳转
+                window. location.href = 'login.html';
+            }
+        }
+
+        // 处理注册按钮点击
+        function handleRegister() {
+            if (!isBackendConnected) {
+                // 后端未连接，显示提示
+                const modal = document.getElementById('errorModal');
+                if (modal) {
+                    modal.style.display = 'block';
+                }
+            } else {
+                // 后端已连接，正常跳转
+                window.location. href = 'login.html?register=true';
+            }
+        }
+
+        // 页面加载
+        window.onload = () => {
+            // 检查是否已登录
+            if (! checkAutoLogin()) {
+                // 未登录，加载统计数据
+                loadStats();
+            }
+        };
+    </script>
+</body>
+</html>

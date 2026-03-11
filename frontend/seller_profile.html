@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>卖家主页 - 校园二手交易平台</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box;
+            user-select: none;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            background:  linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: #5a6268;
+        }
+        
+        h1 { 
+            color: #667eea; 
+            margin-bottom: 10px; 
+            font-size: 2.2em; 
+        }
+        
+        .subtitle { 
+            color: #666; 
+            margin-bottom: 30px; 
+            font-size: 1em; 
+        }
+        
+        /* 个人信息卡片 */
+        .profile-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        /* 头像样式 */
+        .avatar {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+        
+        .profile-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .profile-info h2 {
+            font-size: 28. 8px;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+        
+        .profile-info p {
+            font-size:  16px;
+            opacity: 0.9;
+            margin:  5px 0;
+            text-align: left;
+            line-height: 1.5;
+        }
+        
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); 
+            gap:  15px;
+            margin-bottom:  30px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            text-align:  center;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+        
+        /* 评分卡片 */
+        .stat-card.rating-card {
+            grid-column: span 4;  
+        }
+        
+        .stat-card:hover {
+            border-color:  #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom:  5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.95em;
+        }
+        
+        /* 评分展示 */
+        .rating-stat {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        .stars-large {
+            color: #ffc107;
+            font-size: 1.5em;
+        }
+        
+        .rating-value {
+            font-size: 1.8em;
+            font-weight:  bold;
+            color: #667eea;
+        }
+        
+        .rating-count {
+            font-size: 1em;
+            color: #666;
+        }
+        
+        /* 标签页 */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+        
+        .tab-btn {
+            padding: 10px 25px;
+            background: transparent;
+            color: #666;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .tab-btn.active {
+            color: #667eea;
+            background: #f8f9fa;
+        }
+        
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 0;
+            right: 0;
+            height:  3px;
+            background:  #667eea;
+        }
+        
+        .tab-btn:hover {
+            background: #f8f9fa;
+        }
+        
+        /* 内容区域 */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* 商品网格 */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 18px;
+        }
+        
+        .product-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 18px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .product-card:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow:  0 6px 20px rgba(102, 126, 234, 0.2);
+        }
+        
+        .product-title {
+            font-size: 1.05em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 2.5em;
+        }
+        
+        .product-price {
+            font-size: 1.5em;
+            color: #e74c3c;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #999;
+            font-size: 0.85em;
+        }
+        
+        /* 评价列表 */
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .comment-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+        
+        .comment-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+        }
+        
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .comment-buyer {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.05em;
+        }
+        
+        .comment-rating {
+            color: #ffc107;
+            font-size: 1.2em;
+        }
+        
+        .comment-content {
+            color: #555;
+            line-height: 1.7;
+            margin-bottom: 12px;
+            font-size: 1em;
+        }
+        
+        .comment-footer {
+            display:  flex;
+            gap: 20px;
+            color: #999;
+            font-size: 0.9em;
+            flex-wrap: wrap;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 0px;
+            color: #666;
+            font-size: 1.2em;
+        }
+        
+        .empty {
+            text-align: center;
+            padding:  60px;
+            color:  #999;
+        }
+        
+        .empty-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="javascript:history.back()" class="back-btn">← 返回</a>
+        
+        <h1>👤 卖家主页</h1>
+        <p class="subtitle">查看卖家的商品和评价</p>
+        
+        <!-- 卖家信息 -->
+        <div id="sellerHeader" class="loading">加载中...</div>
+        
+        <!-- 标签页 -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('products')">📦 在售商品</button>
+            <button class="tab-btn" onclick="switchTab('comments')">💬 买家评价</button>
+        </div>
+        
+        <!-- 在售商品 -->
+        <div id="tab-products" class="tab-content active">
+            <div class="loading">加载中...</div>
+        </div>
+        
+        <!-- 买家评价 -->
+        <div id="tab-comments" class="tab-content">
+            <div class="loading">加载中...</div>
+        </div>
+    </div>
+    
+    <script src="utils.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5001/api';
+        let currentSellerId = null;
+        
+        // 获取卖家ID
+        function getSellerId() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('id');
+        }
+        
+        // 切换标签
+        function switchTab(tabName) {
+            // 移除所有激活状态
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // 激活当前标签
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+        
+        // 加载卖家信息
+        async function loadSellerInfo() {
+            currentSellerId = getSellerId();
+            
+            if (!currentSellerId) {
+                document. getElementById('sellerHeader').innerHTML = `
+                    <div class="empty">
+                        <div class="empty-icon">❌</div>
+                        <p>未找到卖家信息</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/users/seller/${currentSellerId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const seller = data.seller;
+                    const stats = seller.statistics;
+                    
+                    // 计算星级
+                    const avgRating = stats.avg_rating || 0;
+                    const fullStars = Math.floor(avgRating);
+                    const hasHalfStar = avgRating % 1 >= 0.5;
+                    let starsHTML = '★'. repeat(fullStars);
+                    if (hasHalfStar) starsHTML += '⯨';
+                    starsHTML += '☆'.repeat(5 - fullStars - (hasHalfStar ?  1 : 0));
+                    
+                    // 显示联系方式
+                    const phoneDisplay = seller.phone ?  `<p>📱 ${seller.phone}</p>` : `<p>📱 未设置</p>`;
+                    const emailDisplay = seller.email ? `<p>📧 ${seller.email}</p>` : '';
+                    
+                    document.getElementById('sellerHeader').innerHTML = `
+                        <!-- 卖家信息卡片 -->
+                        <div class="profile-card">
+                            <div class="avatar">👤</div>
+                            <div class="profile-info">
+                                <h2>${seller. username}</h2>
+                                ${emailDisplay}
+                                ${phoneDisplay}
+                                <p>📅 注册时间：${formatDate(seller.created_at)}</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 统计数据 - 一行4个 -->
+                        <div class="stats-grid">
+                            <!-- 第一行：评分（占满整行）-->
+                            <div class="stat-card rating-card">
+                                <div class="rating-stat">
+                                    <span class="stars-large">${starsHTML}</span>
+                                    <span class="rating-value">${avgRating. toFixed(1)}</span>
+                                    <span class="rating-count">(${stats. total_comments}条评价)</span>
+                                </div>
+                            </div>
+                            
+                            <!-- 第二行：4个统计卡片 -->
+                            <div class="stat-card">
+                                <div class="stat-value">${seller.credit_score}</div>
+                                <div class="stat-label">⭐ 信用分</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${stats.available_products}</div>
+                                <div class="stat-label">📦 在售</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${stats.sold_products}</div>
+                                <div class="stat-label">✅ 已售</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${stats.total_comments}</div>
+                                <div class="stat-label">💬 评价</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // 加载商品和评价
+                    loadSellerProducts();
+                    loadSellerComments();
+                } else {
+                    throw new Error(data.message || '加载失败');
+                }
+            } catch (error) {
+                console.error('加载卖家信息失败:', error);
+                document.getElementById('sellerHeader').innerHTML = `
+                    <div class="empty">
+                        <div class="empty-icon">❌</div>
+                        <p>加载失败：${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // 加载卖家的在售商品
+        async function loadSellerProducts() {
+            try {
+                const response = await fetch(`${API_BASE}/products/?seller_id=${currentSellerId}&status=available&page_size=100`);
+                const data = await response.json();
+                
+                console.log('商品筛选结果:', data); 
+                
+                const container = document.getElementById('tab-products');
+                
+                if (data.success && data.products.length > 0) {
+                    let html = '<div class="products-grid">';
+                    
+                    data.products.forEach(product => {
+                        html += `
+                            <div class="product-card" onclick="window.location.href='product_detail.html?id=${product. product_id}'">
+                                <div class="product-title">${product.title}</div>
+                                <div class="product-price">¥${product.price}</div>
+                                <div class="product-meta">
+                                    <span>👁️ ${product.view_count || 0}</span>
+                                    <span>📅 ${formatDate(product.created_at)}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = `
+                        <div class="empty">
+                            <div class="empty-icon">📦</div>
+                            <p>该卖家暂无在售商品</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载商品失败:', error);
+                document.getElementById('tab-products').innerHTML = `
+                    <div class="empty">
+                        <div class="empty-icon">❌</div>
+                        <p>加载失败：${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // 加载卖家评价
+        async function loadSellerComments() {
+            try {
+                const response = await fetch(`${API_BASE}/comments/seller/${currentSellerId}`);
+                const data = await response. json();
+                
+                const container = document.getElementById('tab-comments');
+                
+                if (data.success && data.comments. length > 0) {
+                    let html = '<div class="comments-list">';
+                    
+                    data.comments.forEach(comment => {
+                        const stars = '★'.repeat(comment.rating) + '☆'.repeat(5 - comment.rating);
+                        
+                        html += `
+                            <div class="comment-item">
+                                <div class="comment-header">
+                                    <span class="comment-buyer">👤 ${comment.buyer_name}</span>
+                                    <span class="comment-rating">${stars}</span>
+                                </div>
+                                <div class="comment-content">
+                                    ${comment.content || '该买家未填写评价内容'}
+                                </div>
+                                <div class="comment-footer">
+                                    <span>📦 购买：${comment.product_title}</span>
+                                    <span>📅 ${formatDateTime(comment.created_at)}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = `
+                        <div class="empty">
+                            <div class="empty-icon">💬</div>
+                            <p>该卖家暂无评价</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载评价失败:', error);
+                document.getElementById('tab-comments').innerHTML = `
+                    <div class="empty">
+                        <div class="empty-icon">❌</div>
+                        <p>加载失败：${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // 页面加载
+        window.onload = () => {
+            loadSellerInfo();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 校园二手交易平台</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box;
+            user-select: none;
+        }
+        
+        input, textarea {
+            user-select: text;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: #6c757d;
+            color:  white;
+            text-decoration:  none;
+            border-radius:  8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: #5a6268;
+        }
+        
+        h1 { 
+            color: #667eea; 
+            margin-bottom: 10px; 
+            font-size: 2.2em; 
+        }
+        
+        .subtitle { 
+            color: #666; 
+            margin-bottom:  30px; 
+            font-size: 1em; 
+        }
+        
+        /* 个人信息卡片 */
+        .profile-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .avatar {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+        }
+        
+        .profile-info h2 {
+            font-size: 1.8em;
+            margin-bottom:  10px;
+        }
+        
+        .profile-info p {
+            font-size: 1em;
+            opacity: 0.9;
+            margin:  5px 0;
+        }
+        
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom:  30px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            text-align:  center;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.95em;
+        }
+        
+        /* 表单区域 */
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius:  12px;
+            margin-bottom: 20px;
+        }
+        
+        .form-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size:  1.3em;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .form-group {
+            margin-bottom:  20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius:  8px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        input:disabled {
+            background: #e9ecef;
+            cursor: not-allowed;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background:  linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+            font-size: 1.2em;
+        }
+        
+        .role-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 5px 12px;
+            border-radius:  15px;
+            font-size:  0.85em;
+            margin-left: 10px;
+        }
+
+        /* 评价标签页 */
+        .comment-tab {
+            padding: 10px 20px;
+            background: transparent;
+            color: #666;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .comment-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .comment-tab:hover {
+            color: #667eea;
+        }
+
+        .comment-tab-content {
+            display: block;
+        }
+
+        .comment-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 18px;
+            margin: 12px 0;
+            transition: all 0.3s;
+        }
+
+        .comment-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .comment-user {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.05em;
+        }
+
+        .comment-rating {
+            color: #ffc107;
+            font-size: 1.2em;
+        }
+
+        .comment-content {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom:  10px;
+        }
+
+        .comment-meta {
+            display:  flex;
+            gap: 15px;
+            color: #999;
+            font-size: 0.9em;
+            flex-wrap: wrap;
+        }
+
+        .comment-empty {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            background:  white;
+            border-radius:  12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← 返回首页</a>
+        
+        <h1>👤 个人中心</h1>
+        <p class="subtitle">管理你的账户信息</p>
+        
+        <div id="message" class="message"></div>
+        
+        <div id="content">
+            <div class="loading">正在加载个人信息...</div>
+        </div>
+    </div>
+    
+    <!-- 引入工具函数 -->
+    <script src="utils.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5001/api';
+        let currentUser = null;
+        
+        // 检查登录状态
+        function checkLogin() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            if (!token || !user) {
+                alert('请先登录！');
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            currentUser = JSON.parse(user);
+            return true;
+        }
+        
+        // 显示消息
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message ${type}`;
+            message.style.display = 'block';
+            
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 加载个人信息
+        async function loadProfile() {
+            try {
+                const token = localStorage.getItem('token');
+                
+                // 获取用户详细信息
+                const userRes = await fetch(`${API_BASE}/auth/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const userData = await userRes.json();
+                
+                if (! userData.success) {
+                    throw new Error('获取用户信息失败');
+                }
+                
+                const user = userData.data. user;
+                
+                // 获取我的统计数据
+                const statsRes = await fetch(`${API_BASE}/products/my/`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const statsData = await statsRes.json();
+                
+                const ordersRes = await fetch(`${API_BASE}/orders/buyer/`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const ordersData = await ordersRes.json();
+                
+                displayProfile(user, statsData. products || [], ordersData.orders || []);
+                
+            } catch (error) {
+                console.error('加载个人信息错误:', error);
+                document.getElementById('content').innerHTML = `
+                    <div style="text-align: center; color:#e74c3c; padding:40px;">
+                        <p>❌ 加载失败：${error.message}</p>
+                        <button class="btn-primary" onclick="loadProfile()" style="margin-top:15px;">
+                            🔄 重新加载
+                        </button>
+                    </div>
+                `;
+            }
+        }
+        
+        // 显示个人信息
+        function displayProfile(user, products, orders) {
+            const roleText = user.role === 'admin' ? '管理员' :  '学生';
+            const productCount = products.length;
+            const orderCount = orders.length;
+            const soldProducts = products.filter(p => p.status === 'sold').length;
+            
+            const html = `
+                <!-- 个人信息卡片 -->
+                <div class="profile-card">
+                    <div class="avatar">👤</div>
+                    <div class="profile-info">
+                        <h2>${user. username} <span class="role-badge">${roleText}</span></h2>
+                        <p>📧 ${user.email}</p>
+                        <p>⭐ 信用分：${user.credit_score}</p>
+                        <p>📅 注册时间：${formatDate(user.created_at)}</p>
+                    </div>
+                </div>
+                
+                <!-- 我的统计 -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">${productCount}</div>
+                        <div class="stat-label">📦 发布商品</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${soldProducts}</div>
+                        <div class="stat-label">💰 已售商品</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${orderCount}</div>
+                        <div class="stat-label">🛒 购买订单</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${user.credit_score}</div>
+                        <div class="stat-label">⭐ 信用分</div>
+                    </div>
+                </div>
+                
+                <!-- 我的评价与收藏区域 -->
+                <div class="form-section">
+                    <h3>💬 我的评价与收藏</h3>
+                    
+                    <!-- 标签页 -->
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e0e0e0; padding-bottom: 10px;">
+                        <button class="comment-tab active" onclick="switchCommentTab('received')">
+                            📥 收到的评价
+                        </button>
+                        <button class="comment-tab" onclick="switchCommentTab('sent')">
+                            📤 发出的评价
+                        </button>
+                        <button class="comment-tab" onclick="switchCommentTab('favorites')">
+                            ❤️ 我的收藏
+                        </button>
+                    </div>
+                    
+                    <!-- 收到的评价 -->
+                    <div id="received-comments" class="comment-tab-content">
+                        <div class="loading">加载中...</div>
+                    </div>
+                    
+                    <!-- 发出的评价 -->
+                    <div id="sent-comments" class="comment-tab-content" style="display: none;">
+                        <div class="loading">加载中...</div>
+                    </div>
+                    
+                    <!-- 我的收藏 -->
+                    <div id="favorites-content" class="comment-tab-content" style="display: none;">
+                        <div class="loading">加载中...</div>
+                    </div>
+                </div>
+
+                <!-- 修改联系方式 -->
+                <div class="form-section">
+                    <h3>📱 联系方式</h3>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label for="phone">手机号</label>
+                            <input type="tel" id="phone" placeholder="请输入手机号" value="${user.phone || ''}">
+                        </div>
+                        <button type="submit" class="btn-primary">保存修改</button>
+                    </form>
+                </div>
+                
+                <!-- 修改密码 -->
+                <div class="form-section">
+                    <h3>🔒 修改密码</h3>
+                    <form id="passwordForm">
+                        <div class="form-group">
+                            <label for="oldPassword">当前密码</label>
+                            <input type="password" id="oldPassword" required placeholder="请输入当前密码">
+                        </div>
+                        <div class="form-group">
+                            <label for="newPassword">新密码</label>
+                            <input type="password" id="newPassword" required placeholder="至少6位字符">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">确认新密码</label>
+                            <input type="password" id="confirmPassword" required placeholder="再次输入新密码">
+                        </div>
+                        <button type="submit" class="btn-primary">修改密码</button>
+                    </form>
+                </div>
+                
+                <!-- 账号信息（只读） -->
+                <div class="form-section">
+                    <h3>ℹ️ 账号信息</h3>
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <input type="text" value="${user.username}" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>邮箱</label>
+                        <input type="email" value="${user.email}" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>角色</label>
+                        <input type="text" value="${roleText}" disabled>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('content').innerHTML = html;
+            
+            // 绑定表单事件
+            document.getElementById('contactForm').addEventListener('submit', handleContactUpdate);
+            document.getElementById('passwordForm').addEventListener('submit', handlePasswordChange);
+
+            // 加载收到的评价
+            loadReceivedComments();
+        }
+        
+        // 修改联系方式
+        async function handleContactUpdate(e) {
+            e.preventDefault();
+            
+            const phone = document.getElementById('phone').value.trim();
+            
+            // 验证手机号格式（可选）
+            if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
+                showMessage('手机号格式不正确', 'error');
+                return;
+            }
+            
+            const btn = e.target. querySelector('button');
+            btn.disabled = true;
+            btn. textContent = '保存中...';
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_BASE}/users/profile`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ phone })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('联系方式更新成功！', 'success');
+                    
+                    // 更新本地存储
+                    const user = JSON.parse(localStorage. getItem('user'));
+                    user.phone = phone;
+                    localStorage.setItem('user', JSON.stringify(user));
+                } else {
+                    showMessage(data.message || '更新失败', 'error');
+                }
+            } catch (error) {
+                console.error('更新联系方式错误:', error);
+                showMessage('网络错误，请稍后重试', 'error');
+            } finally {
+                btn. disabled = false;
+                btn. textContent = '保存修改';
+            }
+        }
+        
+        // 修改密码
+        async function handlePasswordChange(e) {
+            e.preventDefault();
+            
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document. getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            // 验证密码
+            if (newPassword. length < 6) {
+                showMessage('新密码至少6位字符', 'error');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                showMessage('两次输入的密码不一致', 'error');
+                return;
+            }
+            
+            if (oldPassword === newPassword) {
+                showMessage('新密码不能与旧密码相同', 'error');
+                return;
+            }
+            
+            const btn = e.target. querySelector('button');
+            btn.disabled = true;
+            btn. textContent = '修改中...';
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_BASE}/users/password`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        old_password: oldPassword,
+                        new_password: newPassword
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('密码修改成功！请重新登录', 'success');
+                    
+                    setTimeout(() => {
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('user');
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    showMessage(data.message || '修改失败', 'error');
+                    btn.disabled = false;
+                    btn.textContent = '修改密码';
+                }
+            } catch (error) {
+                console.error('修改密码错误:', error);
+                showMessage('网络错误，请稍后重试', 'error');
+                btn.disabled = false;
+                btn.textContent = '修改密码';
+            }
+        }
+        
+        // 切换评价标签
+        function switchCommentTab(tabName) {
+            // 更新按钮样式
+            document. querySelectorAll('.comment-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 更新内容显示
+            document.getElementById('received-comments').style.display = 'none';
+            document.getElementById('sent-comments').style.display = 'none';
+            document.getElementById('favorites-content').style.display = 'none';
+            
+            if (tabName === 'received') {
+                document.getElementById('received-comments').style.display = 'block';
+                loadReceivedComments();
+            } else if (tabName === 'sent') {
+                document.getElementById('sent-comments').style.display = 'block';
+                loadSentComments();
+            } else if (tabName === 'favorites') {
+                document.getElementById('favorites-content').style.display = 'block';
+                loadMyFavorites();
+            }
+        }
+
+        // 加载收到的评价（作为卖家）
+        async function loadReceivedComments() {
+            const container = document.getElementById('received-comments');
+            container.innerHTML = '<div style="text-align: center;padding:20px;color:#666;">加载中...</div>';
+            
+            try {
+                const token = localStorage.getItem('token');
+                const userId = currentUser.user_id;
+                
+                const response = await fetch(`${API_BASE}/comments/seller/${userId}`, {
+                    headers: {
+                        'Authorization':  `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.comments.length > 0) {
+                    let html = '';
+                    
+                    data.comments.forEach(comment => {
+                        const stars = '★'.repeat(comment.rating) + '☆'.repeat(5 - comment. rating);
+                        
+                        html += `
+                            <div class="comment-item">
+                                <div class="comment-header">
+                                    <span class="comment-user">👤 ${comment. buyer_name}</span>
+                                    <span class="comment-rating">${stars}</span>
+                                </div>
+                                <div class="comment-content">
+                                    ${comment.content || '该买家未填写评价内容'}
+                                </div>
+                                <div class="comment-meta">
+                                    <span>📦 商品：${comment.product_title}</span>
+                                    <span>📅 ${formatDateTime(comment. created_at)}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    container. innerHTML = html;
+                } else {
+                    container.innerHTML = `
+                        <div class="comment-empty">
+                            <p>暂无收到的评价</p>
+                            <p style="font-size:0.9em;margin-top:10px;color:#999;">完成交易后买家可以评价你</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载收到的评价失败:', error);
+                container.innerHTML = `
+                    <div class="comment-empty">
+                        <p style="color:#e74c3c;">加载失败：${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 加载发出的评价（作为买家）
+        async function loadSentComments() {
+            const container = document.getElementById('sent-comments');
+            container.innerHTML = '<div style="text-align:center;padding:20px;color:#666;">加载中... </div>';
+            
+            try {
+                const token = localStorage.getItem('token');
+                const userId = currentUser.user_id;
+                
+                const response = await fetch(`${API_BASE}/comments/buyer/${userId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data. success && data.comments.length > 0) {
+                    let html = '';
+                    
+                    data. comments.forEach(comment => {
+                        const stars = '★'.repeat(comment.rating) + '☆'.repeat(5 - comment.rating);
+                        
+                        html += `
+                            <div class="comment-item">
+                                <div class="comment-header">
+                                    <span class="comment-user">👤 卖家：${comment.seller_name}</span>
+                                    <span class="comment-rating">${stars}</span>
+                                </div>
+                                <div class="comment-content">
+                                    ${comment.content}
+                                </div>
+                                <div class="comment-meta">
+                                    <span>📦 商品：${comment.product_title}</span>
+                                    <span>📅 ${formatDateTime(comment.created_at)}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = `
+                        <div class="comment-empty">
+                            <p>暂无发出的评价</p>
+                            <p style="font-size:0.9em;margin-top:10px;color:#999;">购买商品后可以评价卖家</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载发出的评价失败:', error);
+                container. innerHTML = `
+                    <div class="comment-empty">
+                        <p style="color:#e74c3c;">加载失败：${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 加载我的收藏
+        async function loadMyFavorites() {
+            const container = document.getElementById('favorites-content');
+            container.innerHTML = '<div style="text-align: center;padding:20px;color:#666;">加载中... </div>';
+            
+            try {
+                const token = localStorage.getItem('token');
+                
+                const response = await fetch(`${API_BASE}/favorites/`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response. json();
+                
+                if (data.success && data.favorites && data.favorites.length > 0) {
+                    let html = `
+                        <div style="margin-bottom:15px;color:#666;">
+                            共收藏 <strong style="color:#667eea;">${data.count}</strong> 个商品
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px;">
+                    `;
+                    
+                    data.favorites.forEach(f => {
+                        const statusText = {
+                            'available': '在售',
+                            'sold':  '已售',
+                            'reserved': '预订中',
+                            'hidden': '已下架'
+                        }[f. status] || f.status;
+                        
+                        const statusColor = {
+                            'available':  '#28a745',
+                            'sold': '#dc3545',
+                            'reserved': '#ffc107',
+                            'hidden': '#6c757d'
+                        }[f.status] || '#666';
+                        
+                        html += `
+                            <div style="background: white;border: 2px solid #e0e0e0;border-radius:12px;padding:15px;transition:all 0.3s;" 
+                                onmouseover="this.style.borderColor='#667eea';this.style.boxShadow='0 4px 12px rgba(102,126,234,0.15)';"
+                                onmouseout="this.style.borderColor='#e0e0e0';this.style.boxShadow='none';">
+                                <h4 style="margin-bottom:10px;font-size:1.05em;color:#333;">${f.title}</h4>
+                                <p style="font-size:1. 3em;font-weight:bold;color:#e74c3c;margin: 8px 0;">¥${f.price}</p>
+                                <p style="color:#666;font-size: 0.9em;margin:5px 0;">
+                                    <span style="display:inline-block;padding:2px 8px;background: ${statusColor};color:white;border-radius:4px;font-size:0.85em;">
+                                        ${statusText}
+                                    </span>
+                                </p>
+                                <p style="color:#666;font-size:0.9em;margin:8px 0;">
+                                    卖家：${f.seller_name} <span style="color:#ffc107;">⭐${f.seller_credit}</span>
+                                </p>
+                                <p style="color:#999;font-size:0.85em;margin-top:8px;">
+                                    收藏于：${formatDate(f.favorited_at)}
+                                </p>
+                                <div style="display: flex;gap:8px;margin-top:12px;">
+                                    <button onclick="window.location.href='product_detail.html?id=${f. product_id}'" 
+                                        style="flex:1;padding:8px;background:#667eea;color:white;border:none;border-radius:6px;cursor:pointer;font-size:14px;">
+                                        查看详情
+                                    </button>
+                                    <button onclick="removeFavorite(${f.product_id})" 
+                                        style="flex:1;padding: 8px;background:#dc3545;color:white;border:none;border-radius:6px;cursor:pointer;font-size: 14px;">
+                                        取消收藏
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = `
+                        <div class="comment-empty">
+                            <p style="font-size:2em;margin-bottom:10px;">❤️</p>
+                            <p>还没有收藏任何商品</p>
+                            <p style="font-size: 0.9em;margin-top:10px;color:#999;">在商品详情页点击"收藏"即可添加</p>
+                            <button onclick="window.location.href='products_list.html'" 
+                                style="margin-top:20px;padding:10px 20px;background:#667eea;color:white;border:none;border-radius:8px;cursor:pointer;font-size:14px;">
+                                去逛逛
+                            </button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载收藏列表失败:', error);
+                container.innerHTML = `
+                    <div class="comment-empty">
+                        <p style="color:#e74c3c;">加载失败：${error.message}</p>
+                        <button onclick="loadMyFavorites()" 
+                            style="margin-top:15px;padding:8px 16px;background:#667eea;color:white;border:none;border-radius:6px;cursor:pointer;">
+                            重新加载
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // 取消收藏
+        async function removeFavorite(productId) {
+            if (! confirm('确定要取消收藏吗？')) {
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_BASE}/favorites/${productId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('已取消收藏', 'success');
+                    loadMyFavorites();  // 重新加载列表
+                } else {
+                    showMessage(data.message || '操作失败', 'error');
+                }
+            } catch (error) {
+                console.error('取消收藏错误:', error);
+                showMessage('网络错误，请稍后重试', 'error');
+            }
+        }
+
+        // 页面加载
+        window.onload = () => {
+            if (checkLogin()) {
+                loadProfile();
+            }
+        };
+    </script>
+</body>
+</html>
